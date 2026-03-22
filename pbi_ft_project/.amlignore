@@ -1,0 +1,13 @@
+# Azure ML will not upload these paths as part of the code snapshot.
+# Keep this list tight — only exclude large/irrelevant artefacts.
+
+outputs/
+artifacts/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.git/
+.venv/
+*.egg-info/
+*.DS_Store

@@ -1,0 +1,68 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+
+# ---------------------------------------------------------------------------
+# Azure ML command job — PBIP visual.json QLoRA fine-tuning
+# ---------------------------------------------------------------------------
+# Submit with:
+#   az ml job create -f configs/job.yml --workspace-name <ws> --resource-group <rg>
+# ---------------------------------------------------------------------------
+
+code: ../src
+
+command: >
+  python main.py
+  --data_dir ${{inputs.data_dir}}
+  --schema_source ${{inputs.schema_source}}
+  --out_dir ${{outputs.data_pbip}}
+  --eval_dir ${{outputs.eval_results}}
+  --ckpt_dir ${{outputs.checkpoints}}
+  --eval_samples 50
+  --epochs 2
+  --batch_size 2
+  --grad_accum 4
+  --lr 1e-4
+  --max_seq_len 2048
+  --azure_vm_sku Standard_NC24ads_A100_v4
+  --mlflow_tracking_uri ${{outputs.mlflow_uri}}
+  --mlflow_experiment_name pbip-finetune
+  --allow_legacy_to_pbip_skeleton
+
+inputs:
+  data_dir:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/pbi_dataset/
+    mode: ro_mount
+
+  schema_source:
+    type: uri_file
+    path: azureml://datastores/workspaceblobstore/paths/schemas/schemas.zip
+    mode: download
+
+outputs:
+  data_pbip:
+    type: uri_folder
+    mode: rw_mount
+
+  eval_results:
+    type: uri_folder
+    mode: rw_mount
+
+  checkpoints:
+    type: uri_folder
+    mode: rw_mount
+
+  mlflow_uri:
+    type: uri_folder
+    mode: rw_mount
+
+environment: azureml:pbip-finetune-env:1
+compute: azureml:gpu-cluster
+
+experiment_name: pbip-finetune
+display_name: pbip-visual-qlora
+
+resources:
+  instance_count: 1
+
+settings:
+  max_run_duration_seconds: 86400    # 24 h hard cap

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Outputs (IMPORTANT)
+outputs/
+mlruns/
+checkpoints/
+*.pt
+*.bin
+*.ckpt
+
+# OS
+.DS_Store
+Thumbs.db
